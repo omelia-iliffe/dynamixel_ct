@@ -6,8 +6,8 @@
 //! which agree on every register below. The `generate_control_tables` binary clears this
 //! directory, so re-add this file after regenerating.
 //!
-//! Only the registers read off the Wizard are listed, so a lookup of anything else fails
-//! rather than guessing. Every one sits at the YM070/YM080 address and size, but that is not
+//! Only the registers motion_engine needs are listed, so a lookup of anything else fails
+//! rather than guessing; the table is deliberately partial while the series is unreleased. Every one sits at the YM070/YM080 address and size, but that is not
 //! grounds to borrow the rest of the Y table. Address 546 is left out: the Wizard names it
 //! Present Torque (0.01 Nm), where the Y series has Present Current.
 
@@ -21,6 +21,8 @@ model![QC060, QC080 => {
     VelocityLimit: 72, 4, Access::Rw, Area::Eeprom, Some(UnitScale::new(Unit::RevPerMinute, 0.01f32)),
     MaxPositionLimit: 76, 4, Access::Rw, Area::Eeprom, Some(UnitScale::new(Unit::Pulse, 1f32)),
     MinPositionLimit: 84, 4, Access::Rw, Area::Eeprom, Some(UnitScale::new(Unit::Pulse, 1f32)),
+    ElectronicGearRatioNumerator: 96, 4, Access::Rw, Area::Eeprom, None,
+    ElectronicGearRatioDenominator: 100, 4, Access::Rw, Area::Eeprom, None,
     ErrorCode: 153, 1, Access::R, Area::Ram, None,
     ProfileAcceleration: 240, 4, Access::Rw, Area::Hybrid, Some(UnitScale::new(Unit::RevPerMinuteSquared, 10f32)),
     ProfileVelocity: 244, 4, Access::Rw, Area::Hybrid, Some(UnitScale::new(Unit::RevPerMinute, 0.01f32)),
@@ -28,10 +30,12 @@ model![QC060, QC080 => {
     GoalPosition: 532, 4, Access::Rw, Area::Ram, Some(UnitScale::new(Unit::Pulse, 1f32)),
     PresentVelocity: 548, 4, Access::R, Area::Ram, Some(UnitScale::new(Unit::RevPerMinute, 0.01f32)),
     PresentPosition: 552, 4, Access::R, Area::Ram, Some(UnitScale::new(Unit::Pulse, 1f32)),
-    PresentTemperature: 570, 1, Access::R, Area::Ram, Some(UnitScale::new(Unit::DegreesCelsius, 1f32)),
+    PresentInputVoltage: 568, 2, Access::R, Area::Ram, Some(UnitScale::new(Unit::Volt, 0.1f32)),
+    PresentInverterTemperature: 570, 1, Access::R, Area::Ram, Some(UnitScale::new(Unit::DegreesCelsius, 1f32)),
+    PresentMotorTemperature: 571, 1, Access::R, Area::Ram, Some(UnitScale::new(Unit::DegreesCelsius, 1f32)),
 }];
 
-// The Wizard showed no Indirect Address or Indirect Data registers, so there are no blocks.
+// Indirect blocks exist on the servo but are left out with the rest of the unlisted table.
 impl QC060 {
     /// Contiguous Indirect Address runs as `(address, byte length)` — sync-usable windows.
     pub const fn indirect_address_blocks() -> &'static [crate::IndirectRange] {

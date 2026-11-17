@@ -228,9 +228,10 @@ pub const fn position_resolution(model: dynamixel_registers::models::Model) -> u
         Model::YM080_230_A051_RH => 26738688,
         Model::YM080_230_A099_RH => 51904512,
         Model::YM110_400_R099_RH => 51904512,
-        // From the Wizard: Max Position Limit 32767 reads as 179.99°.
-        Model::QC060_200_R020_RE => 65536,
-        Model::QC080_240_R020_RE => 65536,
+        // As on the Y series: the register's 65536 per output rev times the factory 20:1
+        // Electronic Gear Ratio, which a caller divides back out.
+        Model::QC060_200_R020_RE => 1310720,
+        Model::QC080_240_R020_RE => 1310720,
         _ => unreachable!(),
     }
 }
@@ -260,8 +261,8 @@ pub const fn position_resolution_from_model_group(
         ModelGroup::YM070 => None,
         ModelGroup::YM080 => None,
         ModelGroup::YM110 => None,
-        ModelGroup::QC060 => Some(65536),
-        ModelGroup::QC080 => Some(65536),
+        ModelGroup::QC060 => Some(1310720),
+        ModelGroup::QC080 => Some(1310720),
         _ => unreachable!(),
     }
 }

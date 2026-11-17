@@ -384,7 +384,7 @@ mod test {
             let model = Model::try_from(number).unwrap();
             assert_eq!(model, expected);
             let ct = ControlTable::from(model);
-            assert_eq!(ct.position_resolution(), Some(65536));
+            assert_eq!(ct.position_resolution(), Some(1310720));
 
             let addr = |r| ct.get(r).unwrap().address;
             assert_eq!(addr(Register::TorqueEnable), 512);
@@ -392,8 +392,13 @@ mod test {
             assert_eq!(addr(Register::PresentPosition), 552);
             assert_eq!(addr(Register::ErrorCode), 153);
 
-            // Only what the Wizard showed: no Y-series registers borrowed, and no indirect blocks.
-            assert!(ct.get(Register::ElectronicGearRatioNumerator).is_err());
+            assert_eq!(addr(Register::ElectronicGearRatioNumerator), 96);
+            assert_eq!(addr(Register::ElectronicGearRatioDenominator), 100);
+            assert_eq!(addr(Register::PresentInputVoltage), 568);
+            assert_eq!(addr(Register::PresentMotorTemperature), 571);
+            // 570 is the inverter's, named as on the Y series, so a temperature reader finds the motor's.
+            assert!(ct.get(Register::PresentTemperature).is_err());
+            // Partial on purpose: no Y-series registers borrowed, and no indirect blocks.
             assert!(ct.get(Register::PresentCurrent).is_err());
             assert!(ct.indirect_data_blocks().is_empty());
         }
