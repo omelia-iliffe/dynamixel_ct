@@ -104,6 +104,11 @@ impl ControlTable {
             .ok_or_else(|| RegisterError::new(self.model, self.model_group, register))
     }
 
+    /// Every register this table has, with its [`RegisterData`], in table order.
+    pub fn registers(&self) -> &'static [(Register, RegisterData)] {
+        crate::models::registers_from_model_group(self.model_group)
+    }
+
     /// The contiguous Indirect Address runs for this model (each a sync-usable window).
     pub fn indirect_address_blocks(&self) -> &'static [IndirectRange] {
         crate::models::indirect_address_blocks_from_model_group(&self.model_group)
@@ -340,6 +345,32 @@ mod test {
             );
             let _ = ControlTable::new(group);
         }
+    }
+
+    #[test]
+    fn registers_match_lookup() {
+        for &group in ModelGroup::ALL {
+            let ct = ControlTable::new(group);
+            let registers = ct.registers();
+            assert_eq!(registers.len(), ct.table.len(), "{group} has duplicates");
+            for (register, data) in registers {
+                assert_eq!(ct.get(*register), Ok(data), "{group} {register}");
+                assert_eq!(
+                    crate::register_data_from_model_group(group, *register).as_ref(),
+                    Some(data)
+                );
+            }
+        }
+        for &model in Model::ALL {
+            assert_eq!(
+                crate::registers(model),
+                ControlTable::new_with_model(model).registers()
+            );
+        }
+        // A register the model lacks is absent from its list.
+        assert!(!crate::models::YM070::REGISTERS
+            .iter()
+            .any(|(r, _)| *r == Register::PresentTemperature));
     }
 
     #[test]

@@ -101,6 +101,51 @@ pub const fn register_data(
     register_data_from_model_group(model.model_group(), register)
 }
 
+/// Every register a model in `model_group` has, with its
+/// [`RegisterData`](dynamixel_registers::RegisterData), in table order. Usable without `std`.
+pub const fn registers_from_model_group(
+    model_group: dynamixel_registers::models::ModelGroup,
+) -> &'static [(
+    dynamixel_registers::Register,
+    dynamixel_registers::RegisterData,
+)] {
+    use dynamixel_registers::models::ModelGroup;
+    match model_group {
+        ModelGroup::PH42 => PH42::REGISTERS,
+        ModelGroup::PH54 => PH54::REGISTERS,
+        ModelGroup::PM42 => PM42::REGISTERS,
+        ModelGroup::PM54 => PM54::REGISTERS,
+        ModelGroup::XC330 => XC330::REGISTERS,
+        ModelGroup::XL330 => XL330::REGISTERS,
+        ModelGroup::XM335 => XM335::REGISTERS,
+        ModelGroup::XC430 => XC430::REGISTERS,
+        ModelGroup::XL430 => XL430::REGISTERS,
+        ModelGroup::XD430 => XD430::REGISTERS,
+        ModelGroup::XH430 => XH430::REGISTERS,
+        ModelGroup::XM430 => XM430::REGISTERS,
+        ModelGroup::XD540 => XD540::REGISTERS,
+        ModelGroup::XH540 => XH540::REGISTERS,
+        ModelGroup::XM540 => XM540::REGISTERS,
+        ModelGroup::XW540 => XW540::REGISTERS,
+        ModelGroup::YM070 => YM070::REGISTERS,
+        ModelGroup::YM080 => YM080::REGISTERS,
+        _ => unreachable!(),
+    }
+}
+
+/// Every register `model` has, with its [`RegisterData`](dynamixel_registers::RegisterData),
+/// in table order. Usable without `std`.
+///
+/// As with [`register_data`], the table is the model group's.
+pub const fn registers(
+    model: dynamixel_registers::models::Model,
+) -> &'static [(
+    dynamixel_registers::Register,
+    dynamixel_registers::RegisterData,
+)] {
+    registers_from_model_group(model.model_group())
+}
+
 #[cfg(feature = "std")]
 pub(crate) fn indirect_address_blocks_from_model_group(
     model_group: &dynamixel_registers::models::ModelGroup,

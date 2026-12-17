@@ -105,6 +105,45 @@ pub fn create_match(mod_path: &PathBuf, all_models: &[ModelGroup]) -> anyhow::Re
     )?;
     writeln!(mod_file, "}}")?;
 
+    writeln!(mod_file)?;
+    writeln!(
+        mod_file,
+        "/// Every register a model in `model_group` has, with its"
+    )?;
+    writeln!(
+        mod_file,
+        "/// [`RegisterData`](dynamixel_registers::RegisterData), in table order. Usable without `std`."
+    )?;
+    writeln!(mod_file, "pub const fn registers_from_model_group(model_group: dynamixel_registers::models::ModelGroup) -> &'static [(dynamixel_registers::Register, dynamixel_registers::RegisterData)] {{")?;
+    writeln!(mod_file, "    use dynamixel_registers::models::ModelGroup;")?;
+    writeln!(mod_file, "    match model_group {{")?;
+    for group in all_models {
+        for alias in group.alias().keys() {
+            writeln!(
+                mod_file,
+                "        ModelGroup::{alias} => {alias}::REGISTERS,"
+            )?;
+        }
+    }
+    writeln!(mod_file, "        _ => unreachable!(),")?;
+    writeln!(mod_file, "    }}")?;
+    writeln!(mod_file, "}}")?;
+
+    writeln!(mod_file)?;
+    writeln!(mod_file, "/// Every register `model` has, with its [`RegisterData`](dynamixel_registers::RegisterData),")?;
+    writeln!(mod_file, "/// in table order. Usable without `std`.")?;
+    writeln!(mod_file, "///")?;
+    writeln!(
+        mod_file,
+        "/// As with [`register_data`], the table is the model group's."
+    )?;
+    writeln!(mod_file, "pub const fn registers(model: dynamixel_registers::models::Model) -> &'static [(dynamixel_registers::Register, dynamixel_registers::RegisterData)] {{")?;
+    writeln!(
+        mod_file,
+        "    registers_from_model_group(model.model_group())"
+    )?;
+    writeln!(mod_file, "}}")?;
+
     // Dispatch the per-group indirect block layouts, backing the dynamic
     // `ControlTable::indirect_address_blocks` / `indirect_data_blocks` methods.
     for (fn_name, method, kind) in [

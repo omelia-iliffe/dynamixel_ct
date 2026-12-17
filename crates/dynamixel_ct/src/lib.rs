@@ -58,7 +58,7 @@ pub use dynamixel_registers::{
 };
 pub use models::{
     position_resolution, position_resolution_from_model_group, register_data,
-    register_data_from_model_group,
+    register_data_from_model_group, registers, registers_from_model_group,
 };
 
 pub(crate) use model_macro::model;

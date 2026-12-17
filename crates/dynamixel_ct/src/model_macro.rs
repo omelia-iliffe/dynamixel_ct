@@ -2,7 +2,8 @@
 //!
 
 /// The [`model!`] macro is used to define the control table for a specific model.
-/// It creates a static HashMap of RegisterData for each register in the model.
+/// It creates a `REGISTERS` slice of every register in the model, and (with `std`) a
+/// static HashMap of them.
 macro_rules! model {
     (@BASE_MODEL {$($reg:ident : $addr:expr, $len:expr, $access:expr, $area:expr, $unit:expr,)+}) => {
         pastey::paste!{
@@ -11,13 +12,14 @@ macro_rules! model {
             // their generated table accessor is legitimately unused.
             #[cfg(feature = "std")]
             #[allow(dead_code)]
-            pub(crate) static TABLE: std::sync::LazyLock<std::collections::HashMap<Register, RegisterData>> = std::sync::LazyLock::new(|| {
-                [
-                    $(
-                        (Register::$reg, [<BASE_ $reg:snake:upper>]),
-                    )+
-                ].iter().cloned().collect()
-            });
+            pub(crate) static TABLE: std::sync::LazyLock<std::collections::HashMap<Register, RegisterData>> =
+                std::sync::LazyLock::new(|| BASE_REGISTERS.iter().cloned().collect());
+
+            const BASE_REGISTERS: &[(Register, RegisterData)] = &[
+                $(
+                    (Register::$reg, [<BASE_ $reg:snake:upper>]),
+                )+
+            ];
 
             const fn base_get(register: Register) -> Option<RegisterData> {
                 match register {
@@ -47,6 +49,9 @@ macro_rules! model {
                 pub(crate) fn table() -> &'static std::collections::HashMap<Register, RegisterData> {
                     &*TABLE
                 }
+
+                #[doc = "Every register in the " $model " control table with its [`RegisterData`], in table order."]
+                pub const REGISTERS: &'static [(Register, RegisterData)] = BASE_REGISTERS;
 
                 #[doc = "return the [`RegisterData`] for this register. Returns an `Option` as the register may not present for this model"]
                 pub const fn get(register: Register) -> Option<RegisterData> {
